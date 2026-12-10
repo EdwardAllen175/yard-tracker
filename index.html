@@ -3,259 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YARD. Studio — Haircut Tracker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>YARD. Studio — Ed's Haircuts</title>
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#f4f2ee; --ink:#141414; --muted:#7a756c;
-    --line:#e3ded4; --card:#ffffff; --ahead:#1c7c54; --due:#b33a2b; --square:#3a6ea5;
-    --chip:#f0ece3;
-  }
   *{box-sizing:border-box}
-  body{
-    margin:0; background:var(--bg); color:var(--ink);
-    font-family:'Inter',system-ui,-apple-system,sans-serif;
-    line-height:1.5; padding:24px 16px 64px;
-  }
-  .wrap{max-width:760px; margin:0 auto}
-  header{text-align:center; margin:8px 0 28px}
-  .wordmark{font-family:'Permanent Marker',cursive; font-size:64px; line-height:.9; letter-spacing:1px; margin:0}
-  .studio{font-size:14px; letter-spacing:6px; text-transform:uppercase; margin:2px 0 0; color:var(--ink)}
-  .subtitle{font-size:13px; color:var(--muted); margin-top:14px; letter-spacing:.3px}
+  body{margin:0;background:#f4f2ee;color:#141414;font-family:'Inter',system-ui,sans-serif;padding:24px 16px 48px}
+  .wrap{max-width:560px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  .logo{font-family:'Permanent Marker',cursive;font-size:56px;line-height:.9;margin:0}
+  .studio{letter-spacing:6px;font-size:13px;margin:2px 0 10px}
+  .sub{color:#7a756c;font-size:14px;margin:0}
 
-  .status{
-    background:var(--card); border:2px solid var(--ink); border-radius:14px;
-    padding:22px 20px; text-align:center; margin-bottom:22px;
-    box-shadow:4px 4px 0 var(--ink);
-  }
-  .status .label{font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--muted)}
-  .status .big{font-family:'Permanent Marker',cursive; font-size:38px; margin:6px 0 4px}
-  .status .detail{font-size:15px; color:var(--muted)}
-  .status.ahead .big{color:var(--ahead)}
-  .status.due .big{color:var(--due)}
-  .status.square .big{color:var(--square)}
+  .big{border:3px solid #141414;border-radius:16px;padding:22px;text-align:center;background:#fff;box-shadow:5px 5px 0 #141414;margin-bottom:20px}
+  .big .tick{font-size:40px;line-height:1}
+  .big h1{font-family:'Permanent Marker',cursive;font-size:30px;margin:8px 0 6px}
+  .big p{margin:0;font-size:16px;color:#4a463f}
+  .ok h1{color:#1c7c54} .owe h1{color:#b33a2b}
 
-  .cards{display:flex; gap:12px; margin-bottom:26px; flex-wrap:wrap}
-  .mini{flex:1; min-width:150px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px}
-  .mini .k{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px}
-  .mini .v{font-size:24px; font-weight:700; margin-top:4px}
+  .sum{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:6px;text-align:center;margin-bottom:28px}
+  .sum .box{background:#fff;border-radius:12px;padding:12px 6px;border:1px solid #e3ded4}
+  .sum .k{font-size:12px;color:#7a756c;text-transform:uppercase;letter-spacing:1px}
+  .sum .v{font-size:24px;font-weight:700;margin-top:2px}
+  .sum .op{font-size:22px;font-weight:700;color:#7a756c}
 
-  h2{font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin:30px 0 12px; border-bottom:1px solid var(--line); padding-bottom:6px}
-
-  table{width:100%; border-collapse:collapse; font-size:14px}
-  th{text-align:left; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line)}
-  td{padding:10px; border-bottom:1px solid var(--line); vertical-align:middle}
-  tr.future td{color:var(--muted); font-style:italic}
-  tr.today-row td{background:#fff7e6}
-  .amt-pos{color:var(--ahead); font-weight:600; white-space:nowrap}
-  .amt-neg{color:var(--due); font-weight:600; white-space:nowrap}
-  .bal{font-weight:700; text-align:right; white-space:nowrap}
-  .tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; background:var(--chip); color:var(--ink); font-weight:600}
-  .tag.pay{background:#e4f1ea; color:var(--ahead)}
-  .tag.cut{background:#f3e7e4; color:var(--due)}
-  .tag.up{background:#eee; color:var(--muted)}
-  .tag.pred{background:#fff; color:var(--muted); border:1px dashed #c9c2b5}
-  tr.future.pred-row td{opacity:.85}
-  td.num{text-align:right}
-
-  .rule{background:var(--chip); border-radius:12px; padding:16px 18px; font-size:14px; color:#4a463f}
-  .rule b{color:var(--ink)}
-  .foot{margin-top:34px; font-size:12px; color:var(--muted); text-align:center}
-  @media(max-width:520px){
-    .wordmark{font-size:48px}
-    .hide-sm{display:none}
-    td,th{padding:8px 6px}
-  }
+  h2{font-size:18px;margin:26px 0 8px}
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3ded4;font-size:15px}
+  td{padding:11px 14px;border-bottom:1px solid #eee}
+  td.r{text-align:right;font-weight:600}
+  tr.total td{background:#f0ece3;font-weight:700;border-bottom:none}
+  .done{color:#1c7c54;font-weight:600}
+  .booked{color:#7a756c;font-style:italic}
+  .note{text-align:center;color:#7a756c;font-size:13px;margin-top:28px;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <p class="wordmark">.YARD.</p>
-    <p class="studio">Studio</p>
-    <p class="subtitle">Haircut &amp; Payment Tracker &nbsp;·&nbsp; Edward</p>
+    <p class="logo">.YARD.</p>
+    <p class="studio">STUDIO</p>
+    <p class="sub">Ed's haircuts with Luke, a.k.a. the Slippery Kipper</p>
   </header>
 
-  <div id="status" class="status"></div>
+  <div id="big" class="big"></div>
 
-  <div class="cards">
-    <div class="mini"><div class="k">Cuts taken</div><div class="v" id="mCuts">–</div></div>
-    <div class="mini"><div class="k">Paid to date</div><div class="v" id="mPaid">–</div></div>
-    <div class="mini"><div class="k">Cuts covered</div><div class="v" id="mCovered">–</div></div>
+  <div class="sum">
+    <div class="box"><div class="k">Ed paid</div><div class="v" id="paid"></div></div>
+    <div class="op">−</div>
+    <div class="box"><div class="k">Haircuts</div><div class="v" id="cuts"></div></div>
+    <div class="op">=</div>
+    <div class="box"><div class="k">Difference</div><div class="v" id="diff"></div></div>
   </div>
 
-  <div class="rule">
-    <b>The deal:</b> Ed pays <b>£45 every payday</b> (was £40). Each haircut is £20.
-    Payday is the <b>26th of each month</b> — or the earliest weekday before, if the 26th is a weekend.
-    Cuts run roughly every 2 weeks, which is slightly faster than monthly pay, so the extra £5 each
-    payday keeps things from drifting and makes sure the barber is never out of pocket.
-    The running balance below keeps everyone honest: positive means Ed is paid ahead, negative means a cut still needs paying for.
-  </div>
+  <h2>💷 Payments to the Slippery Kipper 🐟</h2>
+  <table id="payTable"></table>
 
-  <h2>Ledger</h2>
-  <table>
-    <thead>
-      <tr><th>Date</th><th>Item</th><th class="num">Amount</th><th class="num hide-sm">Balance</th><th class="num">Cuts</th></tr>
-    </thead>
-    <tbody id="ledger"></tbody>
-  </table>
+  <h2>✂️ Haircuts</h2>
+  <table id="cutTable"></table>
 
-  <h2>Coming up</h2>
-  <p style="font-size:13px;color:var(--muted);margin:-4px 0 12px">
-    <span class="tag pred">predicted</span> dates follow the every-2-week rhythm and <b>aren't booked yet</b> — they're just a forecast so the projected balance makes sense. Move one into the booked list once it's confirmed.
-  </p>
-  <table>
-    <thead><tr><th>Date</th><th>Item</th><th class="num">Amount</th><th class="num">Proj. balance</th></tr></thead>
-    <tbody id="upcoming"></tbody>
-  </table>
-
-  <p class="foot">Balance shown in £ and in haircuts (1 cut = £20). Page updates itself each day it's opened.</p>
+  <p class="note">Each haircut is £20. Ed pays £45 each month on payday.<br>
+  This page updates itself — it always shows today's position.</p>
 </div>
 
 <script>
-/* ============================================================
-   EDIT HERE — that's all Ed needs to touch.
-   1. Add each haircut date to the CUTS list (YYYY-MM-DD).
-   2. Payments are worked out automatically from PAYMENTS_START.
-   Then save + push to GitHub. Everything else recalculates.
-   ============================================================ */
-const CONFIG = {
-  pricePerCut: 20,        // £ per haircut
-  paymentAmount: 40,      // £ handed over each payday (original rate)
-  newPaymentAmount: 45,   // £ new rate — covers the fortnightly drift so he's never out of pocket
-  newRateFrom: '2026-07-24', // first payday at the new £45 rate
-  paydayDay: 26,          // day of month Ed gets paid
-  PAYMENTS_START: '2026-06-26',   // first payday of the arrangement
-  cutIntervalDays: 14,    // roughly one cut every 2 weeks
-  predictFutureCuts: true,// auto-fill predicted (unbooked) cut dates
-  CUTS: [
-    '2026-07-03',
-    '2026-07-17',
-    '2026-07-31',
-    '2026-08-20',
-    '2026-09-03',
-    '2026-09-17',
-    '2026-10-01',
-    '2026-10-15'
-  ]
-  // When a predicted date gets booked, just move it up into this list.
-};
-/* ============================================================ */
+/* ================== EDIT HERE ONLY ==================
+   Add a payment when you pay Luke, add a date when you get a cut
+   (or book one). Format: YYYY-MM-DD. Leave cancelled ones out.   */
+const PRICE_PER_CUT = 20;
 
-const fmtDate = s => {
-  const d = new Date(s + 'T00:00:00');
-  return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
-};
+const PAYMENTS = [
+  { date:'2026-06-26', amount:40 },
+  { date:'2026-07-28', amount:45 },
+  { date:'2026-08-28', amount:45 },
+  { date:'2026-09-30', amount:45 },
+  { date:'2026-10-28', amount:45 },
+  { date:'2026-11-29', amount:45 }
+];
+
+const CUTS = [
+  '2026-07-03', '2026-07-17', '2026-07-31',
+  '2026-08-20',
+  '2026-09-03', '2026-09-16',
+  '2026-10-01', '2026-10-15', '2026-10-28',
+  '2026-11-11', '2026-11-25',
+  '2026-12-10', '2026-12-17'
+];
+/* ==================================================== */
+
 const pad = n => String(n).padStart(2,'0');
-const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); // local, TZ-safe
-const money = n => (n<0?'-£':'£') + Math.abs(n).toFixed(0);
-const cutsFmt = n => Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
-const todayISO = iso(new Date());
+const t = new Date();
+const today = t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+const nice = s => new Date(s+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const gbp = n => '£'+Math.abs(n);
 
-// --- generate paydays: 26th, moved back to Friday if it lands on a weekend ---
-function paydays(startISO, untilISO){
-  const out = [];
-  let start = new Date(startISO + 'T00:00:00');
-  let y = start.getFullYear(), m = start.getMonth();
-  const until = new Date(untilISO + 'T00:00:00');
-  while(true){
-    let d = new Date(y, m, CONFIG.paydayDay);
-    const dow = d.getDay();            // 0 Sun, 6 Sat
-    if(dow === 6) d.setDate(d.getDate()-1);      // Sat -> Fri
-    else if(dow === 0) d.setDate(d.getDate()-2); // Sun -> Fri
-    if(d > until) break;
-    if(iso(d) >= startISO) out.push(iso(d));
-    m++; if(m>11){m=0;y++;}
-  }
-  return out;
+const pays = PAYMENTS.filter(p => p.date <= today).sort((a,b)=>a.date<b.date?-1:1);
+const done = CUTS.filter(d => d <= today).sort();
+const booked = CUTS.filter(d => d > today).sort();
+
+const paid = pays.reduce((s,p)=>s+p.amount,0);
+const allCuts = done.length + booked.length;          // includes booked ones
+const cost = allCuts * PRICE_PER_CUT;
+const diff = paid - cost;
+const bookedNote = booked.length
+  ? ` (including ${booked.length === 1 ? 'the cut booked for ' + nice(booked[0]) : booked.length + ' booked cuts'})`
+  : '';
+
+// headline
+const big = document.getElementById('big');
+if (diff < 0) {
+  big.className = 'big owe';
+  big.innerHTML = `<h1>${gbp(diff)} to pay</h1><p>Haircuts${bookedNote} are ahead of payments.</p>`;
+} else if (diff < PRICE_PER_CUT) {
+  big.className = 'big ok';
+  big.innerHTML = `<h1>All square</h1><p>${diff === 0 ? 'Every haircut' + bookedNote + ' is paid for.' : 'Every haircut' + bookedNote + ' is paid for, with ' + gbp(diff) + ' to spare.'}</p>`;
+} else {
+  big.className = 'big ok';
+  big.innerHTML = `<h1>Paid ahead</h1><p>Every haircut${bookedNote} is paid for, with ${gbp(diff)} to spare.</p>`;
 }
 
-// horizon: 8 months past today so upcoming paydays show
-const horizon = new Date(); horizon.setMonth(horizon.getMonth()+8);
+document.getElementById('paid').textContent = gbp(paid);
+document.getElementById('cuts').textContent = gbp(cost);
+document.getElementById('diff').textContent = (diff<0?'-':'') + gbp(diff);
 
-const events = [];
-paydays(CONFIG.PAYMENTS_START, iso(horizon)).forEach(d =>
-  events.push({date:d, type:'pay',
-    amount: (d >= CONFIG.newRateFrom ? CONFIG.newPaymentAmount : CONFIG.paymentAmount)}));
-CONFIG.CUTS.forEach(d =>
-  events.push({date:d, type:'cut', amount:-CONFIG.pricePerCut, predicted:false}));
+// payments table
+document.getElementById('payTable').innerHTML =
+  pays.map(p => `<tr><td>${nice(p.date)}</td><td class="r">${gbp(p.amount)}</td></tr>`).join('') +
+  `<tr class="total"><td>Total paid</td><td class="r">${gbp(paid)}</td></tr>`;
 
-// predicted cuts: continue the ~2-week rhythm past the last booked date
-if(CONFIG.predictFutureCuts && CONFIG.CUTS.length){
-  const lastBooked = CONFIG.CUTS.slice().sort()[CONFIG.CUTS.length-1];
-  let d = new Date(lastBooked + 'T00:00:00');
-  while(true){
-    d.setDate(d.getDate() + CONFIG.cutIntervalDays);
-    if(d > horizon) break;
-    events.push({date:iso(d), type:'cut', amount:-CONFIG.pricePerCut, predicted:true});
-  }
-}
-
-// sort by date; on a tie, payment lands before a cut
-events.sort((a,b)=> a.date===b.date ? (a.type==='pay'?-1:1) : (a.date<b.date?-1:1));
-
-// running balance
-let bal = 0;
-events.forEach(e => { bal += e.amount; e.balance = bal; e.future = e.date > todayISO; });
-
-// current state = last event on or before today
-const past = events.filter(e=>!e.future);
-const current = past.length ? past[past.length-1].balance : 0;
-const cutsTaken = CONFIG.CUTS.filter(d=>d<=todayISO).length;
-const paidToDate = past.filter(e=>e.type==='pay').length * CONFIG.paymentAmount;
-const cutsCovered = paidToDate / CONFIG.pricePerCut;
-
-// --- status card ---
-const cutsBal = current / CONFIG.pricePerCut;
-const s = document.getElementById('status');
-let cls, label, big, detail;
-if(current > 0){
-  cls='ahead'; label='Status'; big='PAID AHEAD';
-  detail = `${money(current)} in credit · ${cutsFmt(cutsBal)} cut${cutsBal===1?'':'s'} prepaid`;
-}else if(current === 0){
-  cls='square'; label='Status'; big='ALL SQUARE';
-  detail = 'Payments and cuts are exactly level. Nothing owed either way.';
-}else{
-  cls='due'; label='Status'; big='PAYMENT DUE';
-  detail = `${money(Math.abs(current))} owed · ${cutsFmt(Math.abs(cutsBal))} cut${cutsBal===-1?'':'s'} taken but not yet paid`;
-}
-s.className = 'status '+cls;
-s.innerHTML = `<div class="label">${label}</div><div class="big">${big}</div><div class="detail">${detail}</div>`;
-
-document.getElementById('mCuts').textContent = cutsTaken;
-document.getElementById('mPaid').textContent = money(paidToDate);
-document.getElementById('mCovered').textContent = cutsFmt(cutsCovered);
-
-// --- ledger (past + today) ---
-const lb = document.getElementById('ledger');
-past.forEach(e=>{
-  const tr = document.createElement('tr');
-  if(e.date===todayISO) tr.className='today-row';
-  const label = e.type==='pay' ? '<span class="tag pay">Payment</span>' : '<span class="tag cut">Haircut</span>';
-  const amt = e.amount>=0 ? `<span class="amt-pos">+${money(e.amount)}</span>` : `<span class="amt-neg">${money(e.amount)}</span>`;
-  const cb = e.balance/CONFIG.pricePerCut;
-  tr.innerHTML = `<td>${fmtDate(e.date)}</td><td>${label}</td><td class="num">${amt}</td>`+
-                 `<td class="bal num hide-sm">${money(e.balance)}</td><td class="num">${cb>0?'+':''}${cutsFmt(cb)}</td>`;
-  lb.appendChild(tr);
-});
-if(!past.length) lb.innerHTML='<tr><td colspan="5" style="color:var(--muted)">No entries yet.</td></tr>';
-
-// --- upcoming ---
-const ub = document.getElementById('upcoming');
-const fut = events.filter(e=>e.future);
-fut.forEach(e=>{
-  const tr = document.createElement('tr'); tr.className='future';
-  let label;
-  if(e.type==='pay') label='<span class="tag pay">Payment</span>';
-  else if(e.predicted) label='<span class="tag pred">Haircut · predicted</span>';
-  else label='<span class="tag cut">Haircut · booked</span>';
-  const amt = e.amount>=0 ? `+${money(e.amount)}` : money(e.amount);
-  tr.innerHTML = `<td>${fmtDate(e.date)}</td><td>${label}</td><td class="num">${amt}</td><td class="bal num">${money(e.balance)}</td>`;
-  ub.appendChild(tr);
-});
-if(!fut.length) ub.innerHTML='<tr><td colspan="4" style="color:var(--muted)">Nothing scheduled.</td></tr>';
+// haircuts table
+document.getElementById('cutTable').innerHTML =
+  done.map(d => `<tr><td>${nice(d)}</td><td class="done">Done</td><td class="r">£${PRICE_PER_CUT}</td></tr>`).join('') +
+  booked.map(d => `<tr><td class="booked">${nice(d)}</td><td class="booked">Booked</td><td class="r booked">£${PRICE_PER_CUT}</td></tr>`).join('') +
+  `<tr class="total"><td>${allCuts} haircuts${booked.length ? ' (' + booked.length + ' booked)' : ''}</td><td></td><td class="r">${gbp(cost)}</td></tr>`;
 </script>
 </body>
 </html>
