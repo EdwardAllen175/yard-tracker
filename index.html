@@ -47,7 +47,7 @@
   <div id="big" class="big"></div>
 
   <div class="sum">
-    <div class="box"><div class="k">Ed paid</div><div class="v" id="paid"></div></div>
+    <div class="box"><div class="k">Payments</div><div class="v" id="paid"></div></div>
     <div class="op">−</div>
     <div class="box"><div class="k">Haircuts</div><div class="v" id="cuts"></div></div>
     <div class="op">=</div>
@@ -76,7 +76,10 @@ const PAYMENTS = [
   { date:'2026-08-28', amount:45 },
   { date:'2026-09-30', amount:45 },
   { date:'2026-10-28', amount:45 },
-  { date:'2026-11-29', amount:45 }
+  { date:'2026-11-29', amount:45 },
+  { date:'2026-12-23', amount:45 },
+  { date:'2027-01-28', amount:45 },   // planned
+  { date:'2027-02-26', amount:45 }    // planned (28 Feb is a Sunday)
 ];
 
 const CUTS = [
@@ -85,39 +88,48 @@ const CUTS = [
   '2026-09-03', '2026-09-16',
   '2026-10-01', '2026-10-15', '2026-10-28',
   '2026-11-11', '2026-11-25',
-  '2026-12-10', '2026-12-17'
+  '2026-12-10', '2026-12-17',
+  '2026-12-31 09:50',     // a time after the date is optional
+  '2027-01-13', '2027-01-27',
+  '2027-02-10', '2027-02-24'
 ];
 /* ==================================================== */
 
 const pad = n => String(n).padStart(2,'0');
 const t = new Date();
 const today = t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
-const nice = s => new Date(s+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const nice = s => {
+  const day = new Date(s.slice(0,10)+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  const time = s.slice(10).trim();
+  return time ? day + ', ' + time : day;
+};
 const gbp = n => '£'+Math.abs(n);
 
-const pays = PAYMENTS.filter(p => p.date <= today).sort((a,b)=>a.date<b.date?-1:1);
-const done = CUTS.filter(d => d <= today).sort();
-const booked = CUTS.filter(d => d > today).sort();
+const pays = PAYMENTS.slice().sort((a,b)=>a.date<b.date?-1:1);
+const sent = pays.filter(p => p.date <= today);
+const planned = pays.filter(p => p.date > today);
+const done = CUTS.filter(d => d.slice(0,10) < today || (d.slice(0,10) === today && d.length === 10)).sort();
+const booked = CUTS.filter(d => !done.includes(d)).sort();
 
-const paid = pays.reduce((s,p)=>s+p.amount,0);
-const allCuts = done.length + booked.length;          // includes booked ones
+const paid = pays.reduce((s,p)=>s+p.amount,0);          // sent + planned
+const allCuts = done.length + booked.length;            // done + booked
 const cost = allCuts * PRICE_PER_CUT;
 const diff = paid - cost;
-const bookedNote = booked.length
-  ? ` (including ${booked.length === 1 ? 'the cut booked for ' + nice(booked[0]) : booked.length + ' booked cuts'})`
-  : '';
+
+const upTo = booked.length ? ' booked up to ' + nice(booked[booked.length-1]) : '';
+const once = planned.length ? ', once the planned payment' + (planned.length>1?'s go':' goes') + ' in' : '';
 
 // headline
 const big = document.getElementById('big');
 if (diff < 0) {
   big.className = 'big owe';
-  big.innerHTML = `<h1>${gbp(diff)} to pay</h1><p>Haircuts${bookedNote} are ahead of payments.</p>`;
+  big.innerHTML = `<h1>${gbp(diff)} to pay</h1><p>The haircuts${upTo} come to more than the payments${once}.</p>`;
 } else if (diff < PRICE_PER_CUT) {
   big.className = 'big ok';
-  big.innerHTML = `<h1>All square</h1><p>${diff === 0 ? 'Every haircut' + bookedNote + ' is paid for.' : 'Every haircut' + bookedNote + ' is paid for, with ' + gbp(diff) + ' to spare.'}</p>`;
+  big.innerHTML = `<h1>All square</h1><p>Every haircut${upTo} is paid for${diff ? ', with ' + gbp(diff) + ' to spare' : ''}${once}.</p>`;
 } else {
   big.className = 'big ok';
-  big.innerHTML = `<h1>Paid ahead</h1><p>Every haircut${bookedNote} is paid for, with ${gbp(diff)} to spare.</p>`;
+  big.innerHTML = `<h1>Paid ahead</h1><p>Every haircut${upTo} is paid for, with ${gbp(diff)} to spare${once}.</p>`;
 }
 
 document.getElementById('paid').textContent = gbp(paid);
@@ -126,8 +138,9 @@ document.getElementById('diff').textContent = (diff<0?'-':'') + gbp(diff);
 
 // payments table
 document.getElementById('payTable').innerHTML =
-  pays.map(p => `<tr><td>${nice(p.date)}</td><td class="r">${gbp(p.amount)}</td></tr>`).join('') +
-  `<tr class="total"><td>Total paid</td><td class="r">${gbp(paid)}</td></tr>`;
+  sent.map(p => `<tr><td>${nice(p.date)}</td><td class="done">Paid</td><td class="r">${gbp(p.amount)}</td></tr>`).join('') +
+  planned.map(p => `<tr><td class="booked">${nice(p.date)}</td><td class="booked">Planned</td><td class="r booked">${gbp(p.amount)}</td></tr>`).join('') +
+  `<tr class="total"><td>${planned.length ? 'Total (incl. planned)' : 'Total paid'}</td><td></td><td class="r">${gbp(paid)}</td></tr>`;
 
 // haircuts table
 document.getElementById('cutTable').innerHTML =
